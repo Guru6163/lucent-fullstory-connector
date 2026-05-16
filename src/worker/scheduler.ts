@@ -1,38 +1,46 @@
 import cron from 'node-cron';
-import type { SyncSchedulerTarget } from './connector.js';
+import { syncAllCustomers } from './connector.js';
 
-const MS_PER_MINUTE = 60_000;
+const log = {
+  info: (...args: unknown[]) => console.log('[scheduler]', ...args),
+  warn: (...args: unknown[]) => console.warn('[scheduler]', ...args),
+};
+
+let isRunning = false;
 
 /**
- * Runs a sync at most once per `intervalMinutes` using a one-minute cron tick so any
- * interval (not only divisors of 60) is honored without invalid cron expressions.
+ * Cron: every N minutes in the minute field (see `cronExpression` below). Returns `stop` to cancel the job.
  */
-export function startSyncScheduler(intervalMinutes: number, target: SyncSchedulerTarget): () => void {
-  const periodMs = Math.max(1, intervalMinutes) * MS_PER_MINUTE;
-  let lastRunAt = 0;
-  let running = false;
+export function startScheduler(intervalMinutes: number): () => void {
+  const n = Math.max(1, Math.min(59, Math.floor(intervalMinutes)));
+  if (n !== intervalMinutes) {
+    log.warn(`intervalMinutes ${intervalMinutes} clamped to ${n} for cron minute field (1–59)`);
+  }
+
+  const cronExpression = `*/${n} * * * *`;
 
   const task = cron.schedule(
-    '* * * * *',
+    cronExpression,
     () => {
       void (async () => {
-        const now = Date.now();
-        if (now - lastRunAt < periodMs || running) {
+        if (isRunning) {
+          log.warn('Previous sync still running — skipping this tick');
           return;
         }
-        running = true;
-        lastRunAt = now;
+        isRunning = true;
         try {
-          await target.syncAllCustomers();
+          await syncAllCustomers();
         } catch (e) {
           console.error('[scheduler] sync failed', e);
         } finally {
-          running = false;
+          isRunning = false;
         }
       })();
     },
     { timezone: process.env.TZ || 'UTC' },
   );
+
+  log.info(`Scheduler started — every ${intervalMinutes} minutes`);
 
   return () => {
     task.stop();

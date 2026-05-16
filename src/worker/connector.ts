@@ -170,13 +170,3 @@ function finalize(
     durationMs: Date.now() - started,
   };
 }
-
-/** @deprecated Use `syncAllCustomers` directly. */
-export async function syncAllActive(): Promise<SyncResult[]> {
-  return syncAllCustomers();
-}
-
-/** What the cron scheduler invokes. */
-export type SyncSchedulerTarget = {
-  syncAllCustomers(): Promise<SyncResult[]>;
-};
