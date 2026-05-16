@@ -103,7 +103,7 @@ export async function deactivate(orgId: string): Promise<void> {
   }
 }
 
-/** Shape used by `SyncConnector` deps (Supabase-backed async store). */
+/** Shape used by workers/tests that inject a customer store (Supabase-backed). */
 export type CustomerStore = {
   getAllActive: typeof getAllActive;
   getByOrgId: typeof getByOrgId;
