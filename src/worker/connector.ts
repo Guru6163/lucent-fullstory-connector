@@ -45,8 +45,13 @@ export class SyncConnector {
             session.id,
           );
           const payload = normalize(session, events, customer.orgId);
-          await this.deps.lucent.pushReplay(customer.lucentApiKey, payload);
-          sessionsPushed += 1;
+          const ok = await this.deps.lucent.pushSession(customer.lucentApiKey, payload);
+          if (!ok) {
+            errors.push(`session ${session.id}: Lucent ingest failed`);
+            sessionsSkipped += 1;
+          } else {
+            sessionsPushed += 1;
+          }
         } catch (e) {
           const msg = e instanceof Error ? e.message : String(e);
           errors.push(`session ${session.id}: ${msg}`);
