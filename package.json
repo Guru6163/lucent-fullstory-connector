@@ -1,0 +1,29 @@
+{
+  "name": "fullstory-lucent-connector",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sync FullStory session data into Lucent ingest",
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "tsx watch src/index.ts",
+    "sync:once": "tsx src/index.ts --once"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.8",
+    "axios": "^1.16.1",
+    "dotenv": "^17.4.2",
+    "node-cron": "^4.2.1",
+    "tsx": "^4.22.0",
+    "typescript": "^6.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "^25.8.0",
+    "@types/node-cron": "^3.0.11"
+  }
+}
