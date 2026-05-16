@@ -1,7 +1,7 @@
 import type { CustomerConfig, SyncResult } from '../types.js';
 import type { CustomerStore } from '../db/customerStore.js';
 import { fetchRecentSessions, fetchSessionEvents } from '../fullstory/client.js';
-import { toLucentPayload } from '../fullstory/normalizer.js';
+import { normalize, shouldSkipSession } from '../fullstory/normalizer.js';
 import { LucentIngestClient } from '../lucent/client.js';
 
 export interface SyncConnectorDeps {
@@ -34,13 +34,17 @@ export class SyncConnector {
       sessionsFound = inWindow.length;
 
       for (const session of inWindow) {
+        if (shouldSkipSession(session)) {
+          sessionsSkipped += 1;
+          continue;
+        }
         try {
           const events = await fetchSessionEvents(
             customer.fullstoryApiKey,
             customer.fullstoryRegion,
             session.id,
           );
-          const payload = toLucentPayload(session, events, { flush: 'final', sequence: 0 });
+          const payload = normalize(session, events, customer.orgId);
           await this.deps.lucent.pushReplay(customer.lucentApiKey, payload);
           sessionsPushed += 1;
         } catch (e) {

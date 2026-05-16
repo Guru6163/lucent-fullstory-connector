@@ -65,6 +65,7 @@ export interface LucentPayload {
   flush: 'normal' | 'final';
   source: {
     provider: 'fullstory';
+    orgId: string;
     sessionUrl: string;
   };
 }
